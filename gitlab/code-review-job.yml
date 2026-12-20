@@ -1,0 +1,49 @@
+# Job GitLab CI « code-review » : MANUEL, visible dans le pipeline de Merge Request.
+#
+# Inclusion dans le .gitlab-ci.yml du projet à relire :
+#
+#   include:
+#     - project: 'mon-groupe/code-review-agent'   # dépôt qui contient cet agent
+#       ref: 'v1.0.0'                              # tag figé, pas une branche
+#       file: '/gitlab/code-review-job.yml'
+#
+# Variables CI/CD requises (Settings > CI/CD > Variables, « masquées ») :
+#   REVIEW_IMAGE          image construite depuis le Dockerfile de l'agent (voir README)
+#   ANTHROPIC_API_KEY     clé API dédiée, avec plafond de dépense
+#   GITLAB_REVIEW_TOKEN   Project Access Token, rôle Reporter, scope api
+#
+# Garanties de ce job :
+#   - rules + when: manual : démarre UNIQUEMENT quand un développeur clique sur Play ;
+#   - allow_failure: true  : non lancé ou en échec => la pipeline et la fusion ne sont pas bloquées ;
+#   - needs: []            : indépendant des jobs de build/test, lançable dès la création du pipeline ;
+#   - le code d'analyse vient de l'image, jamais de la branche de la MR (code non fiable).
+
+code-review:
+  stage: .post
+  image: $REVIEW_IMAGE
+  needs: []
+  dependencies: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: true
+    - when: never
+  variables:
+    GIT_DEPTH: "50"
+    GIT_SUBMODULE_STRATEGY: "none"
+    # Réglages optionnels (valeurs par défaut) :
+    # REVIEW_MAX_DIFF_BYTES: "150000"
+    # REVIEW_MAX_FILE_BYTES: "40000"
+    # REVIEW_MAX_BUDGET_USD: "1.0"
+    # REVIEW_TIMEOUT_SEC: "600"
+    # REVIEW_LANGUAGE: "fr"
+  timeout: 15 minutes
+  interruptible: true
+  retry: 0
+  script:
+    - node /opt/code-review-agent/scripts/review.mjs
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - review-output/

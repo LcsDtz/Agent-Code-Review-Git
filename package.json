@@ -1,0 +1,12 @@
+{
+  "name": "code-review-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Code Review Agent GitLab à la demande (job manuel) basé sur Claude Code",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "test:llm": "node tests/run-tests.mjs --llm"
+  }
+}
