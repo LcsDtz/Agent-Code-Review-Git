@@ -1,6 +1,8 @@
 # Agent Code Review Git
 
-> 🎯 **Pourquoi ce projet ?** Ce projet d'agent a pour but de renforcer mon CV et mon portfolio : https://lucas-dentz-portfolio.vercel.app
+> 🎯 **Pourquoi cet agent ?** Une relecture de Merge Request attend souvent un collègue disponible, et les bugs évidents passent parfois entre les mailles. Cet agent donne à la demande un premier avis limité aux problèmes concrets.
+>
+> Présenté sur mon [portfolio](https://lucas-dentz-portfolio.vercel.app).
 
 Agent de code review pour Merge Requests **GitLab**, basé sur Claude Code. **Il ne s'exécute que lorsqu'un
 développeur clique sur Play** dans le pipeline de la MR. Il lit le diff, signale uniquement les problèmes
